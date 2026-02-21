@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tapo Live View - Multi-Camera</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <h1>Tapo Cam Relay Dashboard</h1>
+            </div>
+            <button id="showAddCameraBtn" class="primary-btn sm-btn">Add Camera +</button>
+        </header>
+
+        <main>
+            <!-- Setup Panel Modal / Section -->
+            <div class="setup-panel hidden" id="setupPanel">
+                <div class="panel-header">
+                    <h2>Add New Camera</h2>
+                    <button id="closeSetupBtn" class="icon-btn">✕</button>
+                </div>
+                <div class="input-group">
+                    <label for="camName">Camera Name</label>
+                    <input type="text" id="camName" placeholder="e.g. Front Door" />
+                </div>
+                <div class="input-group">
+                    <label for="rtspUrl">Internal RTSP URL</label>
+                    <input type="text" id="rtspUrl" placeholder="rtsp://username:password@192.168.1.100:554/stream1" />
+                    <small>Make sure you have enabled the camera account in the Tapo App advanced settings.</small>
+                </div>
+                <button id="addCameraBtn" class="primary-btn">Start Stream</button>
+            </div>
+
+            <!-- Cameras Grid -->
+            <div class="cameras-grid" id="camerasGrid">
+                <!-- Camera cards will be injected here dynamically by JS -->
+            </div>
+
+            <div class="empty-state" id="emptyState">
+                <p>No cameras added yet. Click 'Add Camera +' to begin.</p>
+            </div>
+
+            <div class="loading-overlay hidden" id="loadingOverlay">
+                <div class="spinner"></div>
+                <p>Initializing stream relay...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Template for a single camera card -->
+    <template id="cameraCardTemplate">
+        <div class="camera-card">
+            <div class="camera-header">
+                <h3 class="camera-title">Camera Name</h3>
+                <div class="camera-actions">
+                    <button class="icon-btn volume-btn" title="Unmute/Mute Audio">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="vol-icon"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line class="vol-mute-line" x1="23" y1="9" x2="17" y2="15"></line>
+                            <line class="vol-mute-line" x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                    <button class="icon-btn record-btn" title="Start/Stop Recording">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="6" fill="currentColor"></circle>
+                        </svg>
+                    </button>
+                    <button class="icon-btn danger-text remove-cam-btn" title="Remove Camera">✕</button>
+                </div>
+            </div>
+            <div class="video-wrapper">
+                <canvas class="camera-canvas"></canvas>
+                <div class="live-badge">
+                    <span class="dot"></span> <span class="badge-text">LIVE</span>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- JSMpeg Library -->
+    <script src="js/jsmpeg.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

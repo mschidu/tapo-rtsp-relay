@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  relay:
+    build: .
+    container_name: tapo-rtsp-relay
+    ports:
+      # Map Web Dashboard UI Port
+      - "3000:3000"
+      # Map a block of 20 subsequent ports for JSMpeg WebSockets
+      # Each new camera uses the next port, starting at 9999
+      - "9999-10020:9999-10020"
+    volumes:
+      # Bind mount the recordings directory so MP4 files persist on your host machine
+      - ./recordings:/usr/src/app/recordings
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
