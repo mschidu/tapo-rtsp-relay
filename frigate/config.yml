@@ -1,0 +1,63 @@
+mqtt:
+  enabled: true
+  host: mqtt
+  port: 1883
+
+detectors:
+  cpu1:
+    type: cpu
+
+record:
+  enabled: true
+  continuous:
+    days: 7
+  alerts:
+    retain:
+      days: 7
+      mode: all
+  detections:
+    retain:
+      days: 7
+      mode: all
+
+snapshots:
+  enabled: true
+  retain:
+    default: 7
+
+objects:
+  track:
+    - person
+
+cameras:
+  kitchen:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: "{FRIGATE_KITCHEN_RTSP_STREAM1}"
+          roles:
+            - record
+        - path: "{FRIGATE_KITCHEN_RTSP_STREAM2}"
+          roles:
+            - detect
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 5
+
+  living:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: "{FRIGATE_LIVING_RTSP_STREAM1}"
+          roles:
+            - record
+        - path: "{FRIGATE_LIVING_RTSP_STREAM2}"
+          roles:
+            - detect
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 5

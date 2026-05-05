@@ -34,12 +34,65 @@ Docker handles all system dependencies (like FFmpeg) and runs the application in
 
 ### Start the Application
 1. Open a terminal to this project directory.
-2. Build and start the container:
+2. Copy the environment example and add your real RTSP URLs:
+   ```bash
+   cp .env.example .env
+   nano .env
+   ```
+3. Build and start the containers:
    ```bash
    docker-compose up -d --build
    ```
-3. The dashboard is now available at **[http://localhost:3000](http://localhost:3000)**.
-4. Video recordings you trigger in the dashboard will be saved automatically to your host machine in the `./recordings` folder!
+4. The live relay dashboard is available at **[http://localhost:3000](http://localhost:3000)**.
+5. Frigate is available at **[http://localhost:5000](http://localhost:5000)**.
+
+### Frigate Recording
+
+Frigate owns camera recording and retention in this setup.
+
+It records the configured cameras from **09:00 to 19:00, Monday through Saturday**. A small scheduler sidecar publishes MQTT commands to Frigate:
+
+```text
+frigate/kitchen/recordings/set -> ON/OFF
+frigate/living/recordings/set  -> ON/OFF
+```
+
+Recordings older than **7 days** are deleted automatically.
+
+Frigate recordings are stored in:
+
+```text
+./frigate/storage
+```
+
+The original Node relay is still useful for low-latency live viewing, but its scheduled recording is disabled by default so it does not duplicate Frigate recordings. Manual recording from the dashboard still works.
+
+The RTSP URLs are read from `.env` and passed into Frigate. If your password contains `@`, encode it as `%40`.
+
+You can override the Frigate scheduler defaults in `docker-compose.yml`:
+
+```yaml
+environment:
+  - TZ=Asia/Kolkata
+  # ISO weekday numbers: Monday=1, ..., Saturday=6, Sunday=7
+  - RECORDING_DAYS=1,2,3,4,5,6
+  - RECORDING_START_HOUR=9
+  - RECORDING_END_HOUR=19
+```
+
+Frigate’s retention is configured in `frigate/config.yml`.
+
+### Relay Camera Persistence
+
+Camera definitions added through the relay dashboard are persisted in `./data/cameras.json`, so live streams resume after restart.
+
+To re-enable the Node relay's old scheduled recorder, set:
+
+```yaml
+SCHEDULED_RECORDING_ENABLED=true
+```
+
+For this Frigate-owned setup, leave it disabled.
 
 ### Stop the Application
 ```bash

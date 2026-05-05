@@ -1,6 +1,12 @@
 version: '3.8'
 
 services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: frigate-mqtt
+    restart: unless-stopped
+    command: mosquitto -c /mosquitto-no-auth.conf
+
   relay:
     build: .
     container_name: tapo-rtsp-relay
@@ -13,6 +19,63 @@ services:
     volumes:
       # Bind mount the recordings directory so MP4 files persist on your host machine
       - ./recordings:/usr/src/app/recordings
+      # Persist camera definitions added through the dashboard
+      - ./data:/usr/src/app/data
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      - TZ=Asia/Kolkata
+      - SCHEDULED_RECORDING_ENABLED=false
+      - RECORDING_START_HOUR=9
+      - RECORDING_END_HOUR=19
+      # JavaScript weekday numbers: Sunday=0, Monday=1, ..., Saturday=6
+      - RECORDING_DAYS=1,2,3,4,5,6
+      - RECORDING_RETENTION_DAYS=7
+
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    container_name: frigate
+    privileged: true
+    restart: unless-stopped
+    shm_size: "512mb"
+    ports:
+      - "5000:5000"
+      - "8554:8554"
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./frigate/config.yml:/config/config.yml:ro
+      - ./frigate/storage:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    environment:
+      - TZ=Asia/Kolkata
+      - FRIGATE_KITCHEN_RTSP_STREAM1=${KITCHEN_RTSP_STREAM1}
+      - FRIGATE_KITCHEN_RTSP_STREAM2=${KITCHEN_RTSP_STREAM2}
+      - FRIGATE_LIVING_RTSP_STREAM1=${LIVING_RTSP_STREAM1}
+      - FRIGATE_LIVING_RTSP_STREAM2=${LIVING_RTSP_STREAM2}
+    depends_on:
+      - mqtt
+
+  frigate-recording-scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile.scheduler
+    container_name: frigate-recording-scheduler
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Kolkata
+      - MQTT_HOST=mqtt
+      - MQTT_PORT=1883
+      - FRIGATE_CAMERAS=kitchen,living
+      # ISO weekday numbers: Monday=1, ..., Saturday=6, Sunday=7
+      - RECORDING_DAYS=1,2,3,4,5,6
+      - RECORDING_START_HOUR=9
+      - RECORDING_END_HOUR=19
+      - SCHEDULE_CHECK_SECONDS=60
+    depends_on:
+      - mqtt
+      - frigate
